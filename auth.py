@@ -8,7 +8,7 @@ import streamlit as st
 HASH_ITERATIONS = 200_000
 MAX_FAILED_ATTEMPTS = 5
 
-APP_TITLE = "Retail Intelligence by"
+APP_TITLE = "Retail Intelligence "
 
 ROLE_PAGES = {
     "Admin": ["Sales Analytics Dashboard", "Sales Prediction",
