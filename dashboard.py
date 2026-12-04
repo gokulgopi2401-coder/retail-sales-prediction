@@ -8,14 +8,14 @@ import utils as U
 def render() -> None:
     df = U.get_data()
     ui.page_header("Sales overview", "Monitor revenue, transactions and product performance across your retail network.", "ANALYTICS / OVERVIEW")
-    with st.expander("▤  Refine dashboard", expanded=True):
-        c1,c2,c3,c4 = st.columns([1.25,1,1,1])
-        first,last = df.Date.min().date(),df.Date.max().date()
-        date_range = c1.date_input("Reporting period",value=(first,last),min_value=first,max_value=last)
-        all_stores=U.options(df,"Store"); all_categories=U.options(df,"Product_Category")
-        stores=c2.multiselect("Stores",all_stores,default=all_stores)
-        categories=c3.multiselect("Categories",all_categories,default=all_categories)
-        promo=c4.selectbox("Promotion",["All","With promotion","Without promotion"])
+    ui.section("Refine dashboard", "Adjust the reporting period and filters. These controls stay visible.")
+    c1,c2,c3,c4 = st.columns([1.25,1,1,1])
+    first,last = df.Date.min().date(),df.Date.max().date()
+    date_range = c1.date_input("Reporting period",value=(first,last),min_value=first,max_value=last)
+    all_stores=U.options(df,"Store"); all_categories=U.options(df,"Product_Category")
+    stores=c2.multiselect("Stores",all_stores,default=all_stores)
+    categories=c3.multiselect("Categories",all_categories,default=all_categories)
+    promo=c4.selectbox("Promotion",["All","With promotion","Without promotion"])
     if len(date_range)!=2:
         st.info("Select a start and end date to display analytics."); return
     start,end=date_range
