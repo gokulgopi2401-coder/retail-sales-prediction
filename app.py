@@ -1,4 +1,3 @@
-
 """Retail Intelligence — Streamlit application."""
 import streamlit as st
 import auth, dashboard, model_performance, prediction, reports, ui
@@ -23,6 +22,7 @@ PAGES = {
     "Sales forecasting": ("↗", sales_forecast_page.render),
     "Anomaly detection": ("◎", anomaly_page.render),
     "Reports & exports": ("⇩", reports.render),
+    "User approvals": ("✓", auth.admin_approval_page),
 }
 
 
@@ -76,6 +76,7 @@ def main():
         "Sales Forecasting": "Sales forecasting",
         "Anomaly Detection": "Anomaly detection",
         "Download Reports": "Reports & exports",
+        "User Approvals": "User approvals",
     }
 
     page_to_render = {label: item[1] for label, item in PAGES.items()}
@@ -89,7 +90,7 @@ def main():
             unsafe_allow_html=True,
         )
 
-        # Sign out button at the top of the sidebar
+        # Sign out stays at the top of the sidebar.
         if st.button(
             "↪  Sign out",
             use_container_width=True,
