@@ -186,70 +186,78 @@ def login_page() -> None:
         st.caption(str(exc))
         return
 
-    st.markdown(
-        """
-        <style>
-        .login-hero {
-            max-width: 680px; min-height: 190px; margin: 2vh auto 0;
-            padding: 36px 30px 24px; box-sizing: border-box;
-            background: #FFFFFF; border: 1px solid #E2E8F0;
-            border-radius: 25px; text-align: center;
-            box-shadow: 0 18px 48px rgba(22,42,73,.07);
-        }
-        .login-hero-logo {
-            width: 48px; height: 48px; margin: 0 auto 22px;
-            display: grid; place-items: center; border-radius: 15px;
-            background: linear-gradient(135deg,#60A5FA,#2563EB);
-            color: #FFFFFF; font: 800 21px Manrope,sans-serif;
-        }
-        .login-hero-title { color: #172B4D; font: 800 30px Manrope,sans-serif; margin-bottom: 10px; }
-        .login-hero-subtitle { color: #64748B; font: 14px 'DM Sans',sans-serif; }
-        .login-error { max-width: 680px; margin: 12px auto 0; padding: 13px 16px;
-            border: 1px solid #FECACA; border-radius: 10px; background: #FEF2F2;
-            color: #B91C1C; font: 13px 'DM Sans',sans-serif; }
-        </style>
-        <div class="login-hero">
-            <div class="login-hero-logo">R</div>
-            <div class="login-hero-title">Retail Intelligence</div>
-            <div class="login-hero-subtitle">Sales analytics &amp; prediction workspace</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    # Center the complete authentication experience on the page.
+    _, center, _ = st.columns([1, 1.6, 1])
+    with center:
+        st.markdown(
+            """
+            <style>
+            .login-hero {
+                width: 100%; min-height: 190px; margin: 2vh auto 22px;
+                padding: 36px 30px 24px; box-sizing: border-box;
+                background: #FFFFFF; border: 1px solid #E2E8F0;
+                border-radius: 25px; text-align: center;
+                box-shadow: 0 18px 48px rgba(22,42,73,.07);
+            }
+            .login-hero-logo {
+                width: 48px; height: 48px; margin: 0 auto 22px;
+                display: grid; place-items: center; border-radius: 15px;
+                background: linear-gradient(135deg,#60A5FA,#2563EB);
+                color: #FFFFFF; font: 800 21px Manrope,sans-serif;
+            }
+            .login-hero-title { color: #172B4D; font: 800 30px Manrope,sans-serif; margin-bottom: 10px; }
+            .login-hero-subtitle { color: #64748B; font: 14px 'DM Sans',sans-serif; }
+            .login-error { width: 100%; margin: 12px auto 0; padding: 13px 16px;
+                border: 1px solid #FECACA; border-radius: 10px; background: #FEF2F2;
+                color: #B91C1C; font: 13px 'DM Sans',sans-serif; }
+            div[data-testid="stForm"] {
+                width: 100%; box-sizing: border-box; margin: 0 auto;
+                padding: 20px; border: 1px solid #D7DEE8; border-radius: 12px;
+            }
+            </style>
+            <div class="login-hero">
+                <div class="login-hero-logo">R</div>
+                <div class="login-hero-title">Retail Intelligence</div>
+                <div class="login-hero-subtitle">Sales analytics &amp; prediction workspace</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    login_tab, register_tab = st.tabs(["Sign in", "Request an account"])
-    with login_tab:
-        locked = st.session_state.get("failed_attempts", 0) >= MAX_FAILED_ATTEMPTS
-        with st.form("login_form", clear_on_submit=False):
-            username = st.text_input("Username", placeholder="Enter your username")
-            password = st.text_input("Password", placeholder="Password", type="password")
-            submitted = st.form_submit_button(
-                "Sign in to workspace", type="primary", use_container_width=True, disabled=locked
-            )
+        login_tab, register_tab = st.tabs(["Sign in", "Request an account"])
+        with login_tab:
+            locked = st.session_state.get("failed_attempts", 0) >= MAX_FAILED_ATTEMPTS
+            with st.form("login_form", clear_on_submit=False):
+                username = st.text_input("Username", placeholder="Enter your username")
+                password = st.text_input("Password", placeholder="Password", type="password")
+                submitted = st.form_submit_button(
+                    "Sign in to workspace", type="primary", use_container_width=True, disabled=locked
+                )
 
-        if st.session_state.get("login_status_message"):
-            st.warning(st.session_state.login_status_message)
+            if st.session_state.get("login_status_message"):
+                st.warning(st.session_state.login_status_message)
 
-        if locked:
-            st.error("Login temporarily blocked after five incorrect attempts in this session.")
-        elif submitted:
-            role = check_login(username, password)
-            if role:
-                st.session_state.logged_in = True
-                st.session_state.username = username.strip().lower()
-                st.session_state.role = role
-                st.session_state.failed_attempts = 0
-                st.rerun()
-            else:
-                st.session_state.failed_attempts += 1
-                st.error("Incorrect username or password." if not st.session_state.login_status_message
-                         else st.session_state.login_status_message)
+            if locked:
+                st.error("Login temporarily blocked after five incorrect attempts in this session.")
+            elif submitted:
+                role = check_login(username, password)
+                if role:
+                    st.session_state.logged_in = True
+                    st.session_state.username = username.strip().lower()
+                    st.session_state.role = role
+                    st.session_state.failed_attempts = 0
+                    st.rerun()
+                else:
+                    st.session_state.failed_attempts += 1
+                    st.error("Incorrect username or password." if not st.session_state.login_status_message
+                             else st.session_state.login_status_message)
 
-    with register_tab:
-        registration_form()
+        with register_tab:
+            registration_form()
 
-    st.markdown(
-        '<div style="text-align:center;color:#8190A5;font-size:12px;margin-top:25px;">'
-        'Secure Access · Retail Intelligence Platform</div>',
-        unsafe_allow_html=True,
-    )
+        st.markdown(
+            '<div style="text-align:center;color:#8190A5;font-size:12px;margin-top:25px;">'
+            'Secure Access · Retail Intelligence Platform</div>',
+            unsafe_allow_html=True,
+        )
+
